@@ -1,0 +1,14 @@
+Parameter,Baseline BPSO,Tuned BPSO
+Swarm Size,30,30
+Maximum Iterations,50,100
+Inertia Weight (w),0.7,0.9
+Cognitive Coefficient (c1),1.5,1.5
+Social Coefficient (c2),1.5,1.5
+Minimum Velocity,-6,-6
+Maximum Velocity,6,6
+Classification Error Weight,0.9,0.9
+Feature Selection Weight,0.1,0.1
+KNN Neighbours,5,5
+Distance Metric,Euclidean,Euclidean
+Cross-Validation Folds,3,3
+Independent Runs,5,5

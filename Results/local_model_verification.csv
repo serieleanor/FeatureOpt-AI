@@ -1,0 +1,9 @@
+Dataset,Method,Accuracy (%),Predictions Match,Feature Order Match,Verified
+Breast Cancer,All Features,95.6140350877193,True,True,True
+Phishing Websites,All Features,93.4931506849315,True,True,True
+Breast Cancer,SelectKBest,96.49122807017544,True,True,True
+Phishing Websites,SelectKBest,93.23630136986301,False,True,False
+Breast Cancer,Baseline BPSO,96.49122807017544,True,True,True
+Phishing Websites,Baseline BPSO,91.69520547945206,True,True,True
+Breast Cancer,Tuned BPSO,93.85964912280701,True,True,True
+Phishing Websites,Tuned BPSO,91.6095890410959,True,True,True

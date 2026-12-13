@@ -1,0 +1,4 @@
+Parameter,Tested Values,Baseline Value,Selected Value,Justification
+Swarm Size,"10, 30, 50",30.0,30.0,"Balances fitness, accuracy and computational cost"
+Maximum Iterations,"25, 50, 100",50.0,100.0,Achieves the lowest mean fitness for both datasets
+Inertia Weight,"0.4, 0.7, 0.9",0.7,0.9,Achieves the lowest mean fitness and highest feature reduction for both datasets

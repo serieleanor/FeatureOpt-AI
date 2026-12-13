@@ -1,0 +1,9 @@
+Dataset,Method,File Size (KB),Storage Reduction (%)
+Breast Cancer,All Features,112.779296875,0.0
+Phishing Websites,All Features,1136.326171875,0.0
+Breast Cancer,SelectKBest,77.716796875,31.089482707860693
+Phishing Websites,SelectKBest,954.068359375,16.039216292912162
+Breast Cancer,Baseline BPSO,61.34375,45.60725975442911
+Phishing Websites,Baseline BPSO,469.03125,58.72388917822134
+Breast Cancer,Tuned BPSO,39.203125,65.2390765980292
+Phishing Websites,Tuned BPSO,391.875,65.51386303517195

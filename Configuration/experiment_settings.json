@@ -1,0 +1,44 @@
+{
+    "project_name": "FeatureOpt AI",
+    "random_seed": 42,
+    "experiment_seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+    ],
+    "total_experimental_runs": 80,
+    "baseline_bpso": {
+        "swarm_size": 30,
+        "max_iterations": 50,
+        "inertia_weight": 0.7
+    },
+    "tuned_bpso": {
+        "swarm_size": 30,
+        "max_iterations": 100,
+        "inertia_weight": 0.9
+    },
+    "fixed_bpso_parameters": {
+        "c1": 1.5,
+        "c2": 1.5,
+        "velocity_min": -6.0,
+        "velocity_max": 6.0,
+        "alpha": 0.9,
+        "beta": 0.1,
+        "transfer_function": "Sigmoid"
+    },
+    "classifier": {
+        "algorithm": "K-Nearest Neighbours",
+        "n_neighbors": 5,
+        "metric": "euclidean",
+        "weights": "uniform",
+        "scaling": "StandardScaler"
+    },
+    "evaluation": {
+        "cv_folds": 3,
+        "breast_cancer_cv": "StratifiedKFold",
+        "phishing_websites_cv": "StratifiedGroupKFold",
+        "positive_class": 1
+    }
+}

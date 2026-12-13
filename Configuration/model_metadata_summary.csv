@@ -1,0 +1,9 @@
+Dataset,Method,Input Features,Selected Features,Feature Reduction (%)
+Breast Cancer,All Features,30,30,0.0
+Phishing Websites,All Features,30,30,0.0
+Breast Cancer,SelectKBest,30,20,33.333333333333336
+Phishing Websites,SelectKBest,30,25,16.666666666666664
+Breast Cancer,Baseline BPSO,7,7,76.66666666666666
+Phishing Websites,Baseline BPSO,5,5,83.33333333333334
+Breast Cancer,Tuned BPSO,4,4,86.66666666666667
+Phishing Websites,Tuned BPSO,4,4,86.66666666666667

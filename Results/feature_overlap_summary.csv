@@ -1,0 +1,3 @@
+Dataset,Baseline Features,Tuned Features,Common Feature Count,Common Features,Baseline Only,Tuned Only,Jaccard Similarity
+Breast Cancer,7,4,2,"['radius3', 'texture3']","['area2', 'compactness2', 'concave_points1', 'perimeter3', 'radius2']","['perimeter1', 'symmetry3']",0.2222222222222222
+Phishing Websites,5,4,3,"['Prefix_Suffix', 'SSLfinal_State', 'URL_of_Anchor']","['Page_Rank', 'having_At_Symbol']",['URL_Length'],0.5
