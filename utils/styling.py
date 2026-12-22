@@ -48,20 +48,6 @@ def setup_page(title, icon="🧬"):
 
     apply_custom_css()
 
-    st.sidebar.title("FeatureOpt AI")
-    st.sidebar.caption("ISP611 — Optimisation")
-
-    st.sidebar.divider()
-
-    st.sidebar.markdown(
-        "**Binary Particle Swarm Optimisation**"
-    )
-
-    st.sidebar.caption(
-        "Feature Selection in Machine Learning"
-    )
-
-
 # ==========================================
 # 3. CUSTOM CSS
 # ==========================================
@@ -200,15 +186,4 @@ def style_chart(fig, height=400):
 # ==========================================
 
 def page_footer():
-
-    st.divider()
-
-    st.caption(
-        "FeatureOpt AI | ISP611 Optimisation | "
-        "Universiti Teknologi MARA (UiTM)"
-    )
-
-    st.caption(
-        "Experimental results are based on "
-        "the original Google Colab experiments."
-    )
+    pass

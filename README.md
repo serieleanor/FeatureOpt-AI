@@ -25,8 +25,11 @@ The project compares four feature selection approaches using a K-Nearest Neighbo
 - 8 trained classification models
 - 8 BPSO configurations
 - 5 independent runs per configuration per dataset
+- 8 leave-one-feature-out ablation evaluations
+- 12 exported experimental visualisations
 - Up to 86.67% feature reduction in the final selected models
 - Interactive seven-page Streamlit application
+- Domain-based interpretation of selected features
 
 ## Datasets
 
@@ -49,7 +52,9 @@ Source: UCI Machine Learning Repository
 5. Binary Particle Swarm Optimisation
 6. Parameter sensitivity analysis
 7. Final model training and evaluation
-8. Interactive application development
+8. Feature selection frequency and subset stability analysis
+9. Feature ablation analysis and domain-based interpretation
+10. Interactive application development
 
 ## Fitness Function
 
@@ -73,7 +78,7 @@ The objective balances classification performance and feature subset size.
 
 ### Breast Cancer
 
-| Method | Features | Accuracy | Feature Reduction |
+| Method | Features | Test Accuracy | Feature Reduction |
 |---|---:|---:|---:|
 | All Features | 30 | 95.61% | 0.00% |
 | SelectKBest | 20 | 96.49% | 33.33% |
@@ -82,7 +87,7 @@ The objective balances classification performance and feature subset size.
 
 ### Phishing Websites
 
-| Method | Features | Accuracy | Feature Reduction |
+| Method | Features | Test Accuracy | Feature Reduction |
 |---|---:|---:|---:|
 | All Features | 30 | 93.49% | 0.00% |
 | SelectKBest | 25 | 93.15% | 16.67% |
@@ -97,6 +102,64 @@ The objective balances classification performance and feature subset size.
 - Greater feature reduction involved a trade-off in classification accuracy.
 - Baseline BPSO achieved the same Breast Cancer test accuracy as SelectKBest while using fewer features.
 
+## Feature Ablation Analysis
+
+A leave-one-feature-out ablation analysis was conducted to evaluate the conditional contribution of each feature selected by Tuned BPSO.
+
+Each selected feature was individually removed from the final four-feature subset. The remaining three features were evaluated using the original KNN classifier, preprocessing pipeline, three-fold cross-validation partitions and fitness function.
+
+Only training data was used during the ablation analysis. The original held-out test results and trained models remain unchanged.
+
+### Ablation Summary
+
+| Metric | Breast Cancer | Phishing Websites |
+|---|---:|---:|
+| Original Selected Features | 4 | 4 |
+| Reference CV Accuracy | 96.93% | 91.48% |
+| Reference Fitness | 0.041004 | 0.090018 |
+| Ablation Evaluations | 4 | 4 |
+| Positive Accuracy Contributors | 4/4 | 4/4 |
+| Positive Fitness Contributors | 4/4 | 4/4 |
+| Most Contributing Feature | symmetry3 | SSLfinal_State |
+| Maximum Accuracy Drop | 3.96 pp | 10.55 pp |
+
+### Breast Cancer Feature Contribution
+
+| Rank | Removed Feature | CV Accuracy After Removal | Accuracy Drop |
+|---:|---|---:|---:|
+| 1 | symmetry3 | 92.97% | 3.96 pp |
+| 2 | texture3 | 93.19% | 3.73 pp |
+| 3 | radius3 | 96.05% | 0.88 pp |
+| 4 | perimeter1 | 96.49% | 0.44 pp |
+
+### Phishing Websites Feature Contribution
+
+| Rank | Removed Feature | CV Accuracy After Removal | Accuracy Drop |
+|---:|---|---:|---:|
+| 1 | SSLfinal_State | 80.93% | 10.55 pp |
+| 2 | Prefix_Suffix | 85.63% | 5.84 pp |
+| 3 | URL_of_Anchor | 88.57% | 2.91 pp |
+| 4 | URL_Length | 90.99% | 0.49 pp |
+
+Note: pp denotes percentage points.
+
+### Feature Contribution Visualisations
+
+![Feature Ablation Accuracy Drop](Figures/feature_ablation_accuracy_drop.png)
+
+![Feature Ablation Fitness Change](Figures/feature_ablation_fitness_change.png)
+
+### Ablation Key Findings
+
+- Removing any individual selected feature reduced cross-validation accuracy for both datasets.
+- Removing any individual selected feature worsened the original fitness value.
+- symmetry3 demonstrated the largest conditional contribution within the Breast Cancer feature subset.
+- SSLfinal_State demonstrated the largest conditional contribution within the Phishing Websites feature subset.
+- Although removing an additional feature increased feature reduction from 86.67% to 90%, the resulting accuracy loss outweighed the additional reduction benefit under the original fitness function.
+- The findings support retaining all four selected features under the defined optimisation objective.
+
+The final subsets are locally optimal with respect to single-feature removal. This does not establish global optimality, causal feature importance or statistical significance.
+
 ## Application Features
 
 | Page | Description |
@@ -106,8 +169,10 @@ The objective balances classification performance and feature subset size.
 | BPSO Optimisation | Fitness function and convergence analysis |
 | Sensitivity Analysis | BPSO parameter evaluation |
 | Model Performance | Classification performance comparison |
-| Feature Analysis | Selected features and subset stability |
+| Feature Analysis | Selected features, selection frequency, subset stability, ablation analysis, contribution rankings and domain-based interpretation |
 | Prediction Lab | Interactive predictions using trained models |
+
+The application provides interactive visualisations, dataset selection, model comparisons and downloadable experimental results through a consistent interface.
 
 ## Technology Stack
 
@@ -124,51 +189,9 @@ The objective balances classification performance and feature subset size.
 - Google Colab
 - Visual Studio Code
 
-## Installation
-
-Python 3.13 is recommended.
-
-Create a virtual environment:
-
-    python -m venv .venv
-
-Activate the environment on Windows:
-
-    .\.venv\Scripts\Activate.ps1
-
-Install dependencies:
-
-    python -m pip install -r requirements.txt
-
-Run the application:
-
-    python -m streamlit run Overview.py
-
-Open http://localhost:8501 in your browser.
-
-## Project Structure
-
-    FeatureOpt_AI/
-    ├── .streamlit/
-    │   └── config.toml
-    ├── Configuration/
-    ├── Datasets/
-    ├── Figures/
-    ├── Models/
-    ├── Results/
-    ├── pages/
-    ├── utils/
-    ├── Overview.py
-    ├── requirements.txt
-    ├── README.md
-    ├── deployment_notes.md
-    ├── test_models.py
-    ├── diagnose_models.py
-    └── test_app.py
-
 ## System Testing
 
-All seven application pages passed automated initial page-loading tests.
+All seven application pages passed automated initial page-loading tests following the integration of feature ablation analysis and interface updates.
 
 All eight exported classification pipelines were successfully loaded and executed in the local Windows environment.
 
@@ -176,7 +199,9 @@ Seven models reproduced their original experimental predictions exactly. The Phi
 
 The original experimental results are retained for academic reporting.
 
-Further details are available in deployment_notes.md.
+All eight additional ablation result files and two ablation visualisations were exported and integrated into the application repository's local working directory.
+
+Further details regarding model reproducibility are available in deployment_notes.md.
 
 ## Limitations
 
@@ -184,23 +209,17 @@ Further details are available in deployment_notes.md.
 - Optimisation performance depends on parameter configuration.
 - Feature reduction does not necessarily improve classification accuracy.
 - Runtime measurements may vary across computing environments.
+- Feature ablation measures conditional contributions within the selected subset rather than independent or causal feature importance.
+- Single-feature removal does not evaluate every possible feature combination.
+- Domain-based interpretations provide contextual explanations rather than definitive evidence of causal relationships.
 - The application uses previously trained models and experimental results.
+- Automated page-loading tests do not cover every interactive application function.
 
 ## Disclaimer
 
 This project is developed for academic and educational purposes only.
 
 The Breast Cancer classification model is not intended for clinical diagnosis. The Phishing Websites classification model does not scan live websites and must not be relied upon for production cybersecurity decisions.
-
-## Academic Information
-
-**Course:** ISP611 — Optimisation
-
-**Institution:** Universiti Teknologi MARA (UiTM)
-
-**Faculty:** Faculty of Computer and Mathematical Sciences
-
-**Year:** 2026
 
 
 ## Dataset Attribution and Licensing

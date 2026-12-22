@@ -1,0 +1,3 @@
+Dataset,Feature Subset,Selected Features,CV Accuracy,CV Accuracy Std,Fitness,Feature Reduction (%)
+Breast Cancer,"['perimeter1', 'radius3', 'texture3', 'symmetry3']",4,0.9692546764261647,0.008147192193825757,0.04100412454978511,86.66666666666667
+Phishing Websites,"['URL_Length', 'Prefix_Suffix', 'SSLfinal_State', 'URL_of_Anchor']",4,0.9147949795828408,0.011561540886299192,0.09001785170877659,86.66666666666667

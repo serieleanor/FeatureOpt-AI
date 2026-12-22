@@ -32,7 +32,8 @@ setup_page("Feature Analysis", "🔍")
 page_header(
     "Feature Analysis",
     "Explore selected feature subsets, selection "
-    "frequency and optimisation stability.",
+    "frequency, optimisation stability and "
+    "feature ablation analysis.",
     "06 / Feature Analysis"
 )
 
@@ -741,9 +742,400 @@ st.caption(
 
 st.divider()
 
+# ==========================================
+# 10. FEATURE ABLATION ANALYSIS
+# ==========================================
+
+st.header("Feature Ablation Analysis")
+
+st.write(
+    "Evaluate the conditional contribution of each "
+    "feature selected by Tuned BPSO through "
+    "leave-one-feature-out ablation analysis."
+)
+
+st.caption(
+    "Each feature is individually removed and the "
+    "remaining subset is evaluated using the original "
+    "KNN classifier and three-fold cross-validation. "
+    "Only training data is used."
+)
+
+# Load ablation results
+ablation_ranking = load_results(
+    "feature_ablation_ranking.csv"
+)
+
+ablation_summary = load_results(
+    "feature_ablation_summary.csv"
+)
+
+# Filter by selected dataset
+dataset_ablation = ablation_ranking[
+    ablation_ranking["Dataset"] == dataset
+].copy()
+
+dataset_ablation = dataset_ablation.sort_values(
+    "Contribution Rank"
+)
+
+ablation_info = ablation_summary[
+    ablation_summary["Dataset"] == dataset
+].iloc[0]
+
+
+# ------------------------------------------
+# 10.1 ABLATION OVERVIEW
+# ------------------------------------------
+
+st.subheader("Ablation Overview")
+
+c1, c2, c3, c4 = st.columns(4)
+
+c1.metric(
+    "Reference CV Accuracy",
+    f"{ablation_info['Reference CV Accuracy (%)']:.2f}%"
+)
+
+c2.metric(
+    "Reference Fitness",
+    f"{ablation_info['Reference Fitness']:.6f}"
+)
+
+c3.metric(
+    "Positive Contributors",
+    f"{int(ablation_info['Features with Positive Accuracy Contribution'])}"
+    f"/{int(ablation_info['Original Selected Features'])}"
+)
+
+c4.metric(
+    "Ablation Evaluations",
+    int(ablation_info["Ablation Evaluations"])
+)
+
+
+# ------------------------------------------
+# 10.2 FEATURE CONTRIBUTION VISUALISATION
+# ------------------------------------------
+
+st.subheader("Feature Contribution Visualisation")
+
+accuracy_tab, fitness_tab = st.tabs([
+    "CV Accuracy Drop",
+    "Fitness Change"
+])
+
+with accuracy_tab:
+
+    fig_ablation_accuracy = px.bar(
+        dataset_ablation,
+        x="Accuracy Drop (pp)",
+        y="Removed Feature",
+        orientation="h",
+        text="Accuracy Drop (pp)",
+        hover_data=[
+            "Contribution Rank",
+            "Reference Accuracy (%)",
+            "Accuracy After Removal (%)"
+        ]
+    )
+
+    fig_ablation_accuracy.update_traces(
+        marker_color=METHOD_COLORS["Tuned BPSO"],
+        texttemplate="%{text:.2f} pp",
+        textposition="outside"
+    )
+
+    fig_ablation_accuracy.update_layout(
+        xaxis_title="CV Accuracy Drop (Percentage Points)",
+        yaxis_title=None,
+        xaxis_range=[
+            0,
+            dataset_ablation["Accuracy Drop (pp)"].max() * 1.25
+        ],
+        yaxis=dict(autorange="reversed")
+    )
+
+    st.plotly_chart(
+        style_chart(fig_ablation_accuracy, 380),
+        width="stretch"
+    )
+
+    st.caption(
+        "A larger accuracy drop indicates a greater "
+        "conditional contribution within the selected subset."
+    )
+
+
+with fitness_tab:
+
+    fig_ablation_fitness = px.bar(
+        dataset_ablation,
+        x="Fitness Change",
+        y="Removed Feature",
+        orientation="h",
+        text="Fitness Change",
+        hover_data=[
+            "Reference Fitness",
+            "Ablated Fitness",
+            "Fitness Impact"
+        ]
+    )
+
+    fig_ablation_fitness.update_traces(
+        marker_color=METHOD_COLORS["Tuned BPSO"],
+        texttemplate="%{text:.4f}",
+        textposition="outside"
+    )
+
+    fig_ablation_fitness.update_layout(
+        xaxis_title="Increase in Fitness After Removal",
+        yaxis_title=None,
+        xaxis_range=[
+            0,
+            dataset_ablation["Fitness Change"].max() * 1.25
+        ],
+        yaxis=dict(autorange="reversed")
+    )
+
+    st.plotly_chart(
+        style_chart(fig_ablation_fitness, 380),
+        width="stretch"
+    )
+
+    st.caption(
+        "Positive fitness changes indicate that removing "
+        "the feature worsens the optimisation objective. "
+        "Lower fitness values are preferred."
+    )
+
+
+# ------------------------------------------
+# 10.3 FEATURE CONTRIBUTION RANKING
+# ------------------------------------------
+
+st.subheader("Feature Contribution Ranking")
+
+ranking_columns = [
+    "Contribution Rank",
+    "Removed Feature",
+    "Reference Accuracy (%)",
+    "Accuracy After Removal (%)",
+    "Accuracy Drop (pp)",
+    "Fitness Change",
+    "Fitness Impact"
+]
+
+st.dataframe(
+    dataset_ablation[ranking_columns].round(4),
+    hide_index=True,
+    width="stretch"
+)
+
+st.download_button(
+    "Download Feature Ablation Results",
+    data=dataset_ablation.to_csv(
+        index=False
+    ).encode("utf-8"),
+    file_name="feature_ablation_results.csv",
+    mime="text/csv",
+    key="download_ablation_results"
+)
+
+
+# ------------------------------------------
+# 10.4 DOMAIN-BASED INTERPRETATION
+# ------------------------------------------
+
+st.subheader("Domain-Based Feature Interpretation")
+
+feature_interpretations = {
+
+    "Breast Cancer": {
+
+        "symmetry3": (
+            "Worst nuclear symmetry",
+            "Captures nuclear shape characteristics that "
+            "may help distinguish benign and malignant samples."
+        ),
+
+        "texture3": (
+            "Worst nuclear texture",
+            "Captures variation in grayscale intensity "
+            "associated with nuclear texture."
+        ),
+
+        "radius3": (
+            "Worst nuclear radius",
+            "Represents nuclear size characteristics "
+            "relevant to classification."
+        ),
+
+        "perimeter1": (
+            "Mean nuclear perimeter",
+            "Provides information about the average "
+            "size of nuclear boundaries."
+        )
+    },
+
+    "Phishing Websites": {
+
+        "SSLfinal_State": (
+            "HTTPS and SSL certificate characteristics",
+            "Provides information about connection security "
+            "and certificate characteristics."
+        ),
+
+        "Prefix_Suffix": (
+            "Presence of a hyphen in the domain name",
+            "May help identify suspicious domain naming "
+            "patterns associated with impersonation."
+        ),
+
+        "URL_of_Anchor": (
+            "Characteristics of webpage anchor links",
+            "May help identify inconsistent or "
+            "suspicious hyperlink destinations."
+        ),
+
+        "URL_Length": (
+            "Website URL length category",
+            "May help identify unusually long URLs "
+            "used to obscure suspicious addresses."
+        )
+    }
+}
+
+for _, ablation_row in dataset_ablation.iterrows():
+
+    feature_name = ablation_row["Removed Feature"]
+
+    description, relevance = (
+        feature_interpretations[dataset][feature_name]
+    )
+
+    with st.expander(
+        f"Rank {int(ablation_row['Contribution Rank'])}: "
+        f"{feature_name}",
+        expanded=(
+            int(ablation_row["Contribution Rank"]) == 1
+        )
+    ):
+
+        st.write("**Feature Description:**", description)
+
+        st.write("**Domain Relevance:**", relevance)
+
+        c1, c2 = st.columns(2)
+
+        c1.metric(
+            "CV Accuracy Drop",
+            f"{ablation_row['Accuracy Drop (pp)']:.2f} pp"
+        )
+
+        c2.metric(
+            "Fitness Increase",
+            f"{ablation_row['Fitness Change']:.6f}"
+        )
+
+        st.write(
+            f"Removing this feature reduced CV accuracy "
+            f"from "
+            f"{ablation_row['Reference Accuracy (%)']:.2f}% "
+            f"to "
+            f"{ablation_row['Accuracy After Removal (%)']:.2f}%."
+        )
+
+
+if dataset == "Breast Cancer":
+
+    st.caption(
+        "Suffix 1 represents the mean measurement. "
+        "Suffix 3 represents the mean of the three "
+        "largest measurements (worst value)."
+    )
+
+    st.markdown(
+        "[UCI Breast Cancer Wisconsin Dataset]"
+        "(https://doi.org/10.24432/C5DW2B)"
+    )
+
+else:
+
+    st.caption(
+        "HTTPS alone does not guarantee that "
+        "a website is legitimate."
+    )
+
+    st.markdown(
+        "[UCI Phishing Websites Dataset]"
+        "(https://doi.org/10.24432/C51W2X)"
+    )
+
+
+# ------------------------------------------
+# 10.5 ABLATION KEY FINDINGS
+# ------------------------------------------
+
+st.subheader("Ablation Analysis Key Findings")
+
+st.write(
+    f"The most contributing feature is "
+    f"**{ablation_info['Most Contributing Feature']}**, "
+    f"with an accuracy drop of "
+    f"**{ablation_info['Maximum Accuracy Drop (pp)']:.2f} "
+    f"percentage points** after removal."
+)
+
+st.write(
+    f"The least contributing feature is "
+    f"**{ablation_info['Least Contributing Feature']}**, "
+    f"with an accuracy drop of "
+    f"**{ablation_info['Minimum Accuracy Drop (pp)']:.2f} "
+    f"percentage points** after removal."
+)
+
+if (dataset_ablation["Fitness Change"] > 0).all():
+
+    st.success(
+        "Removing any individual selected feature "
+        "worsens the original fitness value. "
+        "The final subset is locally optimal with "
+        "respect to single-feature removal."
+    )
+
+st.info(
+    "Although removing an additional feature increases "
+    "feature reduction from 86.67% to 90%, the resulting "
+    "accuracy loss outweighs the additional reduction "
+    "benefit under the original fitness function."
+)
+
+with st.expander("Methodological Limitations"):
+
+    st.write(
+        "The ablation results measure conditional "
+        "feature contributions within the final Tuned "
+        "BPSO subset."
+    )
+
+    st.write(
+        "The findings do not establish causality, "
+        "statistical significance, independent feature "
+        "importance or global optimality."
+    )
+
+    st.write(
+        "The domain-based interpretations are intended "
+        "for educational and experimental purposes, "
+        "not medical diagnoses or definitive "
+        "cybersecurity assessments."
+    )
+
+st.divider()
 
 # ==========================================
-# 10. KEY FINDINGS
+# 11. KEY FINDINGS
 # ==========================================
 
 st.header("Key Findings")
