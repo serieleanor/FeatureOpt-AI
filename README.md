@@ -7,6 +7,19 @@ An interactive machine learning application that demonstrates Binary Particle Sw
 
 Developed for ISP611 — Optimisation, Universiti Teknologi MARA (UiTM).
 
+## Run FeatureOpt AI V2
+
+From the repository root in PowerShell, use the existing virtual environment.
+
+~~~powershell
+.\.venv\Scripts\python.exe -m streamlit run Overview.py
+~~~
+
+Open the dashboard at its root URL and select a tab. The former individual page URLs have been retired.
+The entry point loads one module from `sections/` per render. Each section has its own dataset selector. State persists across tab changes within a session. Changing prediction inputs clears the previous output.
+
+Run the dashboard checks directly with `.\.venv\Scripts\python.exe -B test_app.py`. They exercise real model inference and inspect CSV payloads in memory. Run this script individually because `test_models.py` writes a verification record.
+
 ## Project Overview
 
 FeatureOpt AI investigates the effectiveness of BPSO in selecting informative feature subsets while balancing classification accuracy and dimensionality reduction.
@@ -28,7 +41,7 @@ The project compares four feature selection approaches using a K-Nearest Neighbo
 - 8 leave-one-feature-out ablation evaluations
 - 12 exported experimental visualisations
 - Up to 86.67% feature reduction in the final selected models
-- Interactive seven-page Streamlit application
+- Interactive Streamlit dashboard with seven horizontal tabs
 - Domain-based interpretation of selected features
 
 ## Datasets

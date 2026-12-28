@@ -43,7 +43,7 @@ def setup_page(title, icon="🧬"):
         page_title=f"{title} | FeatureOpt AI",
         page_icon=icon,
         layout="wide",
-        initial_sidebar_state="expanded"
+        initial_sidebar_state="collapsed"
     )
 
     apply_custom_css()

@@ -1,3 +1,7 @@
+# Dashboard runtime
+
+Use Streamlit 1.68.0 and the repository root entry point `Overview.py`. Include the `sections/` and `utils/` packages with the existing research directories. The dashboard uses stateful tabs and loads trained models on demand.
+
 # Model Deployment Verification
 
 All eight exported classification pipelines were successfully loaded and executed in the local Windows environment using Python 3.13.17 and Scikit-learn 1.6.1.
