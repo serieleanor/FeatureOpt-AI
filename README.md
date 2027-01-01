@@ -4,6 +4,9 @@
 
 An interactive machine learning application that demonstrates Binary Particle Swarm Optimisation (BPSO) for feature selection, dimensionality reduction and classification performance evaluation using K-Nearest Neighbours (KNN).
 
+## Live Demo
+[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://featureopt-ai.streamlit.app/)
+
 ## Project Highlights
 
 - 80 BPSO experimental runs across two benchmark datasets
