@@ -1,35 +1,17 @@
-
 # FeatureOpt AI
 
 ### Binary Particle Swarm Optimisation for Feature Selection in Machine Learning Classification
 
-An interactive machine learning application that demonstrates Binary Particle Swarm Optimisation (BPSO) for feature subset selection, dimensionality reduction and classification performance evaluation.
+An interactive machine learning application that demonstrates Binary Particle Swarm Optimisation (BPSO) for feature selection, dimensionality reduction and classification performance evaluation using K-Nearest Neighbours (KNN).
 
-Developed for ISP611 — Optimisation, Universiti Teknologi MARA (UiTM).
+## Project Highlights
 
-## Project Overview
-
-FeatureOpt AI investigates the effectiveness of BPSO in selecting informative feature subsets while balancing classification accuracy and dimensionality reduction.
-
-The project compares four feature selection approaches using a K-Nearest Neighbours (KNN) classifier.
-
-- All Features
-- SelectKBest
-- Baseline BPSO
-- Tuned BPSO
-
-## Key Highlights
-
-- 80 experimental optimisation runs
-- 2 benchmark datasets
+- 80 BPSO experimental runs across two benchmark datasets
+- 8 parameter configurations with 5 independent runs each per dataset
 - 8 trained classification models
-- 8 BPSO configurations
-- 5 independent runs per configuration per dataset
 - 8 leave-one-feature-out ablation evaluations
-- 12 exported experimental visualisations
-- Up to 86.67% feature reduction in the final selected models
+- 86.67% feature reduction for both datasets
 - Interactive seven-page Streamlit application
-- Domain-based interpretation of selected features
 
 ## Datasets
 
@@ -38,33 +20,28 @@ The project compares four feature selection approaches using a K-Nearest Neighbo
 | Breast Cancer Wisconsin (Diagnostic) | 569 | 569 | 30 |
 | Phishing Websites | 11,055 | 5,849 | 30 |
 
-Source: UCI Machine Learning Repository
+**Source:** UCI Machine Learning Repository
 
 - [Breast Cancer Wisconsin (Diagnostic)](https://archive.ics.uci.edu/dataset/17/breast+cancer+wisconsin+diagnostic)
 - [Phishing Websites](https://archive.ics.uci.edu/dataset/327/phishing+websites)
 
 ## Methodology
 
-1. Dataset collection and preprocessing
-2. Training and testing data partitioning
-3. Baseline classification using all features
-4. Filter-based feature selection using SelectKBest
-5. Binary Particle Swarm Optimisation
-6. Parameter sensitivity analysis
-7. Final model training and evaluation
-8. Feature selection frequency and subset stability analysis
-9. Feature ablation analysis and domain-based interpretation
-10. Interactive application development
+1. Data preprocessing and train-test splitting
+2. Baseline classification using All Features and SelectKBest
+3. BPSO-based feature selection using KNN and 3-fold cross-validation
+4. Parameter sensitivity analysis using One Factor at a Time (OFAT)
+5. Tuned BPSO and final model evaluation
+6. Feature stability and ablation analysis
+7. Streamlit application development
 
-## Fitness Function
+### Fitness Function
 
-The BPSO fitness function minimises:
+`Fitness = 0.9(1 - CV Accuracy) + 0.1(Selected Features / Total Features)`
 
-Fitness = 0.9(1 - CV Accuracy) + 0.1(Selected Features / Total Features)
+The objective is to minimise classification error while reducing the number of selected features.
 
-The objective balances classification performance and feature subset size.
-
-## BPSO Configuration
+### BPSO Configuration
 
 | Parameter | Baseline | Tuned |
 |---|---:|---:|
@@ -76,162 +53,100 @@ The objective balances classification performance and feature subset size.
 
 ## Experimental Results
 
-### Breast Cancer
+| Method | BC Features | BC Test Accuracy | PW Features | PW Test Accuracy |
+|---|---:|---:|---:|---:|
+| All Features | 30 | 95.61% | 30 | 93.49% |
+| SelectKBest | 20 | 96.49% | 25 | 93.15% |
+| Baseline BPSO | 7 | 96.49% | 5 | 91.70% |
+| Tuned BPSO | 4 | 93.86% | 4 | 91.61% |
 
-| Method | Features | Test Accuracy | Feature Reduction |
-|---|---:|---:|---:|
-| All Features | 30 | 95.61% | 0.00% |
-| SelectKBest | 20 | 96.49% | 33.33% |
-| Baseline BPSO | 7 | 96.49% | 76.67% |
-| Tuned BPSO | 4 | 93.86% | 86.67% |
-
-### Phishing Websites
-
-| Method | Features | Test Accuracy | Feature Reduction |
-|---|---:|---:|---:|
-| All Features | 30 | 93.49% | 0.00% |
-| SelectKBest | 25 | 93.15% | 16.67% |
-| Baseline BPSO | 5 | 91.70% | 83.33% |
-| Tuned BPSO | 4 | 91.61% | 86.67% |
+*BC: Breast Cancer · PW: Phishing Websites*
 
 ### Key Findings
 
-- Tuned BPSO achieved an 86.67% feature reduction for both datasets in the final selected models.
-- Mean optimisation fitness improved by 16.51% for Breast Cancer and 11.20% for Phishing Websites compared with Baseline BPSO.
-- Feature subset stability improved after parameter tuning.
-- Greater feature reduction involved a trade-off in classification accuracy.
-- Baseline BPSO achieved the same Breast Cancer test accuracy as SelectKBest while using fewer features.
+- Tuned BPSO reduced 30 features to 4 for both datasets, achieving **86.67% feature reduction**.
+- Mean optimisation fitness improved by **16.51% for Breast Cancer** and **11.20% for Phishing Websites**.
+- Parameter tuning improved average feature subset stability.
+- Baseline BPSO matched SelectKBest's Breast Cancer test accuracy using only 7 instead of 20 features.
+- Greater feature reduction involved a trade-off in classification accuracy and optimisation time.
 
 ## Feature Ablation Analysis
 
-A leave-one-feature-out ablation analysis was conducted to evaluate the conditional contribution of each feature selected by Tuned BPSO.
+Each feature selected by Tuned BPSO was individually removed and evaluated using KNN and 3-fold cross-validation on training data.
 
-Each selected feature was individually removed from the final four-feature subset. The remaining three features were evaluated using the original KNN classifier, preprocessing pipeline, three-fold cross-validation partitions and fitness function.
+| Breast Cancer | CV Accuracy Drop | Phishing Websites | CV Accuracy Drop |
+|---|---:|---|---:|
+| symmetry3 | 3.96 pp | SSLfinal_State | 10.55 pp |
+| texture3 | 3.73 pp | Prefix_Suffix | 5.84 pp |
+| radius3 | 0.88 pp | URL_of_Anchor | 2.91 pp |
+| perimeter1 | 0.44 pp | URL_Length | 0.49 pp |
 
-Only training data was used during the ablation analysis. The original held-out test results and trained models remain unchanged.
+*pp: percentage points*
 
-### Ablation Summary
-
-| Metric | Breast Cancer | Phishing Websites |
-|---|---:|---:|
-| Original Selected Features | 4 | 4 |
-| Reference CV Accuracy | 96.93% | 91.48% |
-| Reference Fitness | 0.041004 | 0.090018 |
-| Ablation Evaluations | 4 | 4 |
-| Positive Accuracy Contributors | 4/4 | 4/4 |
-| Positive Fitness Contributors | 4/4 | 4/4 |
-| Most Contributing Feature | symmetry3 | SSLfinal_State |
-| Maximum Accuracy Drop | 3.96 pp | 10.55 pp |
-
-### Breast Cancer Feature Contribution
-
-| Rank | Removed Feature | CV Accuracy After Removal | Accuracy Drop |
-|---:|---|---:|---:|
-| 1 | symmetry3 | 92.97% | 3.96 pp |
-| 2 | texture3 | 93.19% | 3.73 pp |
-| 3 | radius3 | 96.05% | 0.88 pp |
-| 4 | perimeter1 | 96.49% | 0.44 pp |
-
-### Phishing Websites Feature Contribution
-
-| Rank | Removed Feature | CV Accuracy After Removal | Accuracy Drop |
-|---:|---|---:|---:|
-| 1 | SSLfinal_State | 80.93% | 10.55 pp |
-| 2 | Prefix_Suffix | 85.63% | 5.84 pp |
-| 3 | URL_of_Anchor | 88.57% | 2.91 pp |
-| 4 | URL_Length | 90.99% | 0.49 pp |
-
-Note: pp denotes percentage points.
-
-### Feature Contribution Visualisations
+Removing any selected feature decreased CV accuracy and increased fitness, supporting the retention of all four features under the defined optimisation objective.
 
 ![Feature Ablation Accuracy Drop](Figures/feature_ablation_accuracy_drop.png)
 
 ![Feature Ablation Fitness Change](Figures/feature_ablation_fitness_change.png)
 
-### Ablation Key Findings
-
-- Removing any individual selected feature reduced cross-validation accuracy for both datasets.
-- Removing any individual selected feature worsened the original fitness value.
-- symmetry3 demonstrated the largest conditional contribution within the Breast Cancer feature subset.
-- SSLfinal_State demonstrated the largest conditional contribution within the Phishing Websites feature subset.
-- Although removing an additional feature increased feature reduction from 86.67% to 90%, the resulting accuracy loss outweighed the additional reduction benefit under the original fitness function.
-- The findings support retaining all four selected features under the defined optimisation objective.
-
-The final subsets are locally optimal with respect to single-feature removal. This does not establish global optimality, causal feature importance or statistical significance.
-
 ## Application Features
 
 | Page | Description |
 |---|---|
-| Overview | Project background, objectives and key findings |
+| Overview | Project objectives and key findings |
 | Dataset Explorer | Dataset characteristics and preprocessing |
 | BPSO Optimisation | Fitness function and convergence analysis |
 | Sensitivity Analysis | BPSO parameter evaluation |
 | Model Performance | Classification performance comparison |
-| Feature Analysis | Selected features, selection frequency, subset stability, ablation analysis, contribution rankings and domain-based interpretation |
+| Feature Analysis | Selected features, stability and ablation analysis |
 | Prediction Lab | Interactive predictions using trained models |
-
-The application provides interactive visualisations, dataset selection, model comparisons and downloadable experimental results through a consistent interface.
 
 ## Technology Stack
 
-- Python
-- NumPy
-- Pandas
-- Scikit-learn
-- SciPy
-- Matplotlib
-- Seaborn
-- Plotly
-- Streamlit
-- Joblib
-- Google Colab
-- Visual Studio Code
+- **Machine Learning:** Python, Scikit-learn, NumPy, Pandas, SciPy
+- **Visualisation:** Matplotlib, Seaborn, Plotly
+- **Application:** Streamlit, Joblib
+- **Development:** Google Colab, Visual Studio Code
+
+## Getting Started
+
+Install the required dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Launch the application:
+
+```bash
+streamlit run Overview.py
+```
 
 ## System Testing
 
-All seven application pages passed automated initial page-loading tests following the integration of feature ablation analysis and interface updates.
+- All seven application pages passed automated initial page-loading tests.
+- All eight exported classification pipelines loaded and executed successfully.
+- Seven models reproduced their original predictions exactly, while the Phishing Websites SelectKBest model achieved 99.9144% prediction agreement.
 
-All eight exported classification pipelines were successfully loaded and executed in the local Windows environment.
-
-Seven models reproduced their original experimental predictions exactly. The Phishing Websites SelectKBest model achieved 99.9144% prediction agreement, with one discrepancy potentially attributable to nearest-neighbour distance tie handling.
-
-The original experimental results are retained for academic reporting.
-
-All eight additional ablation result files and two ablation visualisations were exported and integrated into the application repository's local working directory.
-
-Further details regarding model reproducibility are available in deployment_notes.md.
+See [deployment_notes.md](deployment_notes.md) for reproducibility details.
 
 ## Limitations
 
-- BPSO does not guarantee a globally optimal feature subset.
-- Optimisation performance depends on parameter configuration.
+- BPSO does not guarantee global optimality.
+- OFAT does not comprehensively evaluate parameter interactions.
 - Feature reduction does not necessarily improve classification accuracy.
-- Runtime measurements may vary across computing environments.
-- Feature ablation measures conditional contributions within the selected subset rather than independent or causal feature importance.
-- Single-feature removal does not evaluate every possible feature combination.
-- Domain-based interpretations provide contextual explanations rather than definitive evidence of causal relationships.
+- Feature ablation measures conditional contributions, not causal feature importance.
 - The application uses previously trained models and experimental results.
-- Automated page-loading tests do not cover every interactive application function.
 
 ## Disclaimer
 
-This project is developed for academic and educational purposes only.
-
-The Breast Cancer classification model is not intended for clinical diagnosis. The Phishing Websites classification model does not scan live websites and must not be relied upon for production cybersecurity decisions.
-
+Developed for academic and educational purposes only. The application is not intended for clinical diagnosis, live website scanning or production cybersecurity decisions.
 
 ## Dataset Attribution and Licensing
 
-Both datasets are licensed under the Creative Commons Attribution 4.0 International (CC BY 4.0) licence.
+Both datasets are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-- Wolberg, W., Mangasarian, O., Street, N., & Street, W. (1993). Breast Cancer Wisconsin (Diagnostic) [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5DW2B
+- Wolberg et al. (1993). Breast Cancer Wisconsin (Diagnostic). https://doi.org/10.24432/C5DW2B
+- Mohammad & McCluskey (2012). Phishing Websites. https://doi.org/10.24432/C51W2X
 
-- Mohammad, R. & McCluskey, L. (2012). Phishing Websites [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C51W2X
-
-Licence: https://creativecommons.org/licenses/by/4.0/
-
-The original datasets have been adapted through data cleaning, duplicate removal where applicable, label encoding, data partitioning and feature selection for academic research purposes.
-
-The dataset licences do not extend to the original FeatureOpt AI source code.
+The datasets were adapted through preprocessing and feature selection for academic research. Dataset licences do not extend to the original FeatureOpt AI source code.
